@@ -22,6 +22,9 @@ struct OverlayConfig {
     }
 };
 
+// ==========================================
+// 1. MOBILE OVERLAY POPUP (GEODE 1.9.1 API)
+// ==========================================
 class OpenOverlayPopup : public geode::Popup<> {
 protected:
     int m_currentTab = 0;
@@ -161,15 +164,18 @@ protected:
 public:
     static OpenOverlayPopup* create() {
         auto ret = new OpenOverlayPopup();
-        if (ret->initAnchored(380.f, 250.f)) {
+        if (ret && ret->init(380.f, 250.f)) {
             ret->autorelease();
             return ret;
         }
-        delete ret;
+        CC_SAFE_DELETE(ret);
         return nullptr;
     }
 };
 
+// ==========================================
+// 2. DRAGGABLE FLOATING BUTTON (GEODE 1.9.1)
+// ==========================================
 class DraggableOverlayButton : public CCLayer {
 protected:
     CCSprite* m_sprite = nullptr;
@@ -185,13 +191,12 @@ public:
         this->setTouchMode(kCCTouchesOneByOne);
         this->setTouchPriority(-500);
 
-        m_sprite = CircleButtonSprite::createWithSpriteFrameName(
-            "GJ_optionsBtn02_001.png",
-            1.15f,
-            CircleBaseColor::Cyan,
-            CircleBaseSize::Medium
-        );
-        m_sprite->setOpacity(210);
+        m_sprite = CCSprite::createWithSpriteFrameName("GJ_optionsBtn02_001.png");
+        if (!m_sprite) {
+            m_sprite = CCSprite::createWithSpriteFrameName("GJ_optionsBtn_001.png");
+        }
+        m_sprite->setScale(0.85f);
+        m_sprite->setOpacity(215);
 
         float savedX = OverlayConfig::getFloat("btn-x", 40.f);
         float savedY = OverlayConfig::getFloat("btn-y", CCDirector::get()->getWinSize().height - 45.f);
@@ -213,7 +218,7 @@ public:
             m_touchStart = pos;
             m_btnStartPos = m_sprite->getPosition();
             m_isDragging = false;
-            m_sprite->setScale(0.9f);
+            m_sprite->setScale(0.75f);
             return true;
         }
         return false;
@@ -233,7 +238,7 @@ public:
     }
 
     void ccTouchEnded(CCTouch*, CCEvent*) override {
-        m_sprite->setScale(1.0f);
+        m_sprite->setScale(0.85f);
         if (m_isDragging) {
             OverlayConfig::setFloat("btn-x", m_sprite->getPositionX());
             OverlayConfig::setFloat("btn-y", m_sprite->getPositionY());
@@ -244,15 +249,18 @@ public:
 
     static DraggableOverlayButton* create() {
         auto ret = new DraggableOverlayButton();
-        if (ret->init()) {
+        if (ret && ret->init()) {
             ret->autorelease();
             return ret;
         }
-        delete ret;
+        CC_SAFE_DELETE(ret);
         return nullptr;
     }
 };
 
+// ==========================================
+// 3. GAMEPLAY & EDITOR HOOKS
+// ==========================================
 class $modify(CCScheduler) {
     void update(float dt) {
         float speed = OverlayConfig::getFloat("speedhack", 1.0f);
@@ -341,11 +349,6 @@ $on_mod(Loaded) {
         auto overlayBtn = DraggableOverlayButton::create();
         overlayBtn->setZOrder(9999);
         overlayBtn->setID("davlik.openoverlay/mobile-btn");
-
-#if GEODE_VERSION_MAJOR >= 4
-        OverlayManager::get()->addChild(overlayBtn);
-#else
         SceneManager::get()->keepAcrossScenes(overlayBtn);
-#endif
     });
 }
