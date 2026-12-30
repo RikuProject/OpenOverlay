@@ -7,28 +7,24 @@ on:
 
 jobs:
   build:
-    name: Build (${{ matrix.platform }} - Geode ${{ matrix.geode }})
+    name: Build (${{ matrix.target }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: android64
-            geode: v6.0.0
-          - platform: android64
-            geode: v5.0.0
-          - platform: android64
-            geode: v4.3.1
-          - platform: android64
-            geode: v3.9.4
-          - platform: win
-            geode: v6.0.0
+        target: [Android64, Android32]
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Geode
+      - name: Build the mod
+        id: build
         uses: geode-sdk/build-geode-mod@main
         with:
-          platform: ${{ matrix.platform }}
-          geode: ${{ matrix.geode }}
+          target: ${{ matrix.target }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenOverlay-${{ matrix.target }}
+          path: ${{ steps.build.outputs.build-output }}
