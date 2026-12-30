@@ -1,0 +1,19 @@
+{
+	"geode": ">=3.0.0",
+	"gd": {
+		"win": "*",
+		"android": "*"
+	},
+	"version": "v1.2.0",
+	"id": "davlik.openoverlay",
+	"name": "OpenOverlay",
+	"developer": "Davlik",
+	"description": "Lightweight mobile-friendly overlay menu for Geometry Dash with Noclip, Speedhack, Editor Bypasses, and Visual tweaks.",
+	"repository": "https://github.com",
+	"tags": [
+		"utility",
+		"cheat",
+		"editor",
+		"interface"
+	]
+}
